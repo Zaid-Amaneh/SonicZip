@@ -1,0 +1,100 @@
+<UserControl x:Class="SonicZip.Views.CompressionPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:SonicZip.Helpers">
+    <UserControl.Resources>
+        <helpers:NullToVisibilityConverter x:Key="NotNullToVis" />
+        <helpers:FileSizeConverter x:Key="FileSize" />
+        <Style TargetType="TextBlock" x:Key="ReportLabel">
+            <Setter Property="Foreground" Value="Gray" />
+            <Setter Property="Margin" Value="0,2,12,2" />
+        </Style>
+        <Style TargetType="TextBlock" x:Key="ReportValue">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,2,0,2" />
+        </Style>
+    </UserControl.Resources>
+    <Border BorderBrush="#DDD" BorderThickness="1" CornerRadius="4" Padding="12">
+        <StackPanel>
+            <TextBlock Text="Compress / Decompress" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <Button Content="Compress..."
+                        Command="{Binding CompressCommand}"
+                        Padding="14,6"
+                        Margin="0,0,8,0" />
+                <Button Content="Decompress..."
+                        Command="{Binding DecompressCommand}"
+                        Padding="14,6"
+                        Margin="0,0,8,0" />
+                <Button Content="↺ Reset"
+                        Command="{Binding ResetCommand}"
+                        Padding="14,6"
+                        ToolTip="Restore the original file and default settings" />
+            </StackPanel>
+
+            <!-- Final report (requirement #10) -->
+            <Border BorderBrush="#EEE"
+                    BorderThickness="0,1,0,0"
+                    Padding="0,10,0,0"
+                    Visibility="{Binding LastReport, Converter={StaticResource NotNullToVis}}">
+                <StackPanel>
+                    <TextBlock Text="Compression Report"
+                               FontWeight="SemiBold"
+                               Foreground="#333"
+                               Margin="0,0,0,8" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Algorithm" Style="{StaticResource ReportLabel}" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding LastReport.SettingsSummary}" Style="{StaticResource ReportValue}" TextWrapping="Wrap" />
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Sample rate" Style="{StaticResource ReportLabel}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LastReport.SampleRate, StringFormat={}{0} Hz}" Style="{StaticResource ReportValue}" />
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Channels" Style="{StaticResource ReportLabel}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding LastReport.Channels}" Style="{StaticResource ReportValue}" />
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Bits / sample" Style="{StaticResource ReportLabel}" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding LastReport.OriginalBitsPerSample}" Style="{StaticResource ReportValue}" />
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Original size" Style="{StaticResource ReportLabel}" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding LastReport.OriginalSizeBytes, Converter={StaticResource FileSize}}" Style="{StaticResource ReportValue}" />
+
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Output size" Style="{StaticResource ReportLabel}" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding LastReport.CompressedSizeBytes, Converter={StaticResource FileSize}}" Style="{StaticResource ReportValue}" />
+
+                        <TextBlock Grid.Row="6" Grid.Column="0" Text="Savings" Style="{StaticResource ReportLabel}" />
+                        <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding LastReport.SavingsPercent, StringFormat={}{0:F1}%}" Style="{StaticResource ReportValue}" />
+
+                        <TextBlock Grid.Row="7" Grid.Column="0" Text="Compression ratio" Style="{StaticResource ReportLabel}" />
+                        <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding LastReport.CompressionRatio, StringFormat={}{0:F2} : 1}" Style="{StaticResource ReportValue}" />
+
+                        <TextBlock Grid.Row="8" Grid.Column="0" Text="Elapsed" Style="{StaticResource ReportLabel}" />
+                        <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding LastReport.ElapsedTime, StringFormat={}{0:mm\\:ss\\.fff}}" Style="{StaticResource ReportValue}" />
+                    </Grid>
+
+                    <Button Content="Export report (.txt)"
+                            Command="{Binding ExportReportCommand}"
+                            HorizontalAlignment="Left"
+                            Padding="12,5"
+                            Margin="0,12,0,0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Border>
+</UserControl>

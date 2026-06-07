@@ -1,0 +1,49 @@
+<UserControl x:Class="SonicZip.Views.PlaybackPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:SonicZip.Helpers">
+    <UserControl.Resources>
+        <helpers:TimeSpanFormatConverter x:Key="TimeFormat" />
+    </UserControl.Resources>
+    <Border BorderBrush="#DDD" BorderThickness="1" CornerRadius="4" Padding="12">
+        <StackPanel>
+            <TextBlock Text="Playback" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
+
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0"
+                           Text="{Binding PlaybackPositionSeconds, Converter={StaticResource TimeFormat}}"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0" />
+                <Slider Grid.Column="1"
+                        Minimum="0"
+                        Maximum="{Binding PlaybackDurationSeconds, Mode=OneWay}"
+                        Value="{Binding PlaybackPositionSeconds, Mode=TwoWay}"
+                        IsEnabled="{Binding HasFile}"
+                        VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2"
+                           Text="{Binding PlaybackDurationSeconds, Converter={StaticResource TimeFormat}}"
+                           VerticalAlignment="Center"
+                           Margin="8,0,0,0" />
+            </Grid>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Content="▶ Play"
+                        Command="{Binding PlayCommand}"
+                        Padding="14,6"
+                        Margin="0,0,8,0" />
+                <Button Content="⏸ Pause"
+                        Command="{Binding PauseCommand}"
+                        Padding="14,6"
+                        Margin="0,0,8,0" />
+                <Button Content="⏹ Stop"
+                        Command="{Binding StopCommand}"
+                        Padding="14,6" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

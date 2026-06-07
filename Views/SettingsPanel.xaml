@@ -1,0 +1,69 @@
+<UserControl x:Class="SonicZip.Views.SettingsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+    <Border BorderBrush="#DDD" BorderThickness="1" CornerRadius="4" Padding="12">
+        <StackPanel>
+            <TextBlock Text="Compression Settings" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
+
+            <TextBlock Text="Algorithm" Foreground="Gray" Margin="0,0,0,4" />
+            <ComboBox ItemsSource="{Binding SupportedAlgorithms}"
+                      SelectedItem="{Binding Settings.Algorithm, Mode=TwoWay}"
+                      Margin="0,0,0,12" />
+
+            <!-- Target sample rate (applies to all algorithms) -->
+            <TextBlock Text="Target sample rate" Foreground="Gray" Margin="0,0,0,4" />
+            <ComboBox ItemsSource="{Binding SampleRateOptions}"
+                      DisplayMemberPath="Label"
+                      SelectedValuePath="Value"
+                      SelectedValue="{Binding Settings.SampleRate, Mode=TwoWay}"
+                      Margin="0,0,0,4" />
+            <TextBlock Text="Lower rate = smaller file but loses high frequencies. 'Original' keeps the source rate."
+                       Foreground="#888" FontStyle="Italic" FontSize="11" TextWrapping="Wrap"
+                       Margin="0,0,0,12" />
+
+            <!-- Step size (Δ) — shown for DM / ADM -->
+            <StackPanel Visibility="{Binding Settings.ShowStepSize, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Step size (Δ)" Foreground="Gray" Margin="0,0,0,4" />
+                <Grid Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Slider Grid.Column="0"
+                            Minimum="0.001"
+                            Maximum="0.1"
+                            Value="{Binding Settings.StepSize, Mode=TwoWay}"
+                            TickFrequency="0.005"
+                            IsSnapToTickEnabled="False"
+                            VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Settings.StepSize, StringFormat={}{0:F3}}"
+                               VerticalAlignment="Center"
+                               Margin="8,0,0,0"
+                               MinWidth="40" />
+                </Grid>
+                <TextBlock Text="Smaller Δ = finer detail but slow-tracking; larger Δ = more granular noise. (ADM uses this as Δmin.)"
+                           Foreground="#888"
+                           FontStyle="Italic"
+                           FontSize="11"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!-- Quantization levels — shown for DPCM -->
+            <StackPanel Visibility="{Binding Settings.ShowQuantization, Converter={StaticResource BoolToVis}}">
+                <TextBlock Text="Quantization levels" Foreground="Gray" Margin="0,0,0,4" />
+                <ComboBox ItemsSource="{Binding QuantizationLevelOptions}"
+                          SelectedItem="{Binding Settings.QuantizationLevels, Mode=TwoWay}"
+                          Margin="0,0,0,4" />
+                <TextBlock Text="More levels = better quality but less compression. 256 = 8 bits/sample (2:1); 16 = 4 bits (4:1)."
+                           Foreground="#888"
+                           FontStyle="Italic"
+                           FontSize="11"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

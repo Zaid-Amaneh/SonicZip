@@ -1,0 +1,76 @@
+<UserControl x:Class="SonicZip.Views.PropertiesPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:helpers="clr-namespace:SonicZip.Helpers">
+    <UserControl.Resources>
+        <helpers:NullToVisibilityConverter x:Key="NotNullToVis" />
+        <helpers:NullToVisibilityConverter x:Key="NullToVis" Invert="True" />
+        <helpers:FileSizeConverter x:Key="FileSize" />
+        <helpers:TimeSpanFormatConverter x:Key="TimeFormat" />
+        <Style TargetType="TextBlock" x:Key="LabelStyle">
+            <Setter Property="Foreground" Value="Gray" />
+            <Setter Property="Margin" Value="0,2,12,2" />
+        </Style>
+        <Style TargetType="TextBlock" x:Key="ValueStyle">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,2,0,2" />
+        </Style>
+    </UserControl.Resources>
+    <Border BorderBrush="#DDD" BorderThickness="1" CornerRadius="4" Padding="12">
+        <Grid>
+            <TextBlock Text="No file loaded"
+                       Foreground="Gray"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Visibility="{Binding CurrentFile, Converter={StaticResource NullToVis}}" />
+
+            <StackPanel Visibility="{Binding CurrentFile, Converter={StaticResource NotNullToVis}}">
+                <TextBlock Text="Audio Properties" FontSize="16" FontWeight="Bold" Margin="0,0,0,10" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="File name" Style="{StaticResource LabelStyle}" />
+                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CurrentFile.FileName}" Style="{StaticResource ValueStyle}" TextTrimming="CharacterEllipsis" />
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="File size" Style="{StaticResource LabelStyle}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CurrentFile.Properties.FileSizeBytes, Converter={StaticResource FileSize}}" Style="{StaticResource ValueStyle}" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Duration" Style="{StaticResource LabelStyle}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CurrentFile.Properties.Duration, Converter={StaticResource TimeFormat}}" Style="{StaticResource ValueStyle}" />
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Sample rate" Style="{StaticResource LabelStyle}" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Style="{StaticResource ValueStyle}">
+                        <Run Text="{Binding CurrentFile.Properties.SampleRate}" /><Run Text=" Hz" />
+                    </TextBlock>
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Channels" Style="{StaticResource LabelStyle}" />
+                    <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding CurrentFile.Properties.Channels}" Style="{StaticResource ValueStyle}" />
+
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Bits / sample" Style="{StaticResource LabelStyle}" />
+                    <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding CurrentFile.Properties.BitsPerSample}" Style="{StaticResource ValueStyle}" />
+
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Bit rate" Style="{StaticResource LabelStyle}" />
+                    <TextBlock Grid.Row="6" Grid.Column="1" Style="{StaticResource ValueStyle}">
+                        <Run Text="{Binding CurrentFile.Properties.BitRate}" /><Run Text=" bps" />
+                    </TextBlock>
+
+                    <TextBlock Grid.Row="7" Grid.Column="0" Text="Encoding" Style="{StaticResource LabelStyle}" />
+                    <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding CurrentFile.Properties.Encoding}" Style="{StaticResource ValueStyle}" />
+                </Grid>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>
