@@ -9,7 +9,8 @@ public interface ICompressionService
     /// the algorithm + settings provided, and write the result to <paramref name="outputPath"/>.
     /// Reports real-time progress (fraction, running ratio, throughput) and supports cancellation.
     /// </summary>
-    Task<CompressionReport> CompressAsync(
+    /// <returns>The report, or <c>null</c> if the operation was cancelled (no output file is written).</returns>
+    Task<CompressionReport?> CompressAsync(
         string sourcePath,
         CompressionSettings settings,
         string outputPath,
@@ -19,7 +20,8 @@ public interface ICompressionService
     /// <summary>
     /// Load a .sz file, decode it back to PCM samples, and write them out as a 16-bit WAV.
     /// </summary>
-    Task<CompressionReport> DecompressAsync(
+    /// <returns>The report, or <c>null</c> if the operation was cancelled (no output file is written).</returns>
+    Task<CompressionReport?> DecompressAsync(
         string compressedPath,
         string outputWavPath,
         IProgress<CompressionProgress>? progress = null,

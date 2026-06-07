@@ -33,6 +33,7 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(PauseCommand))]
     [NotifyCanExecuteChangedFor(nameof(StopCommand))]
     [NotifyCanExecuteChangedFor(nameof(CompressCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ShowWaveformCommand))]
     [NotifyPropertyChangedFor(nameof(HasFile))]
     private AudioFile? currentFile;
 
@@ -49,6 +50,7 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ResetCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ConvertToWavCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ShowWaveformCommand))]
     private bool isBusy;
 
     [ObservableProperty]
@@ -68,6 +70,10 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     private CompressionReport? lastReport;
+
+    /// <summary>Downsampled waveform of the current file (null = waveform hidden).</summary>
+    [ObservableProperty]
+    private WaveformData? waveform;
 
     // ---- Real-time monitoring (requirement #7) ----
 
@@ -171,6 +177,7 @@ public partial class MainViewModel : ObservableObject
 
             var file = await _audioFileService.LoadAsync(path);
             CurrentFile = file;
+            Waveform = null; // clear any previous file's waveform
             if (setAsOriginal) _originalFilePath = path;
 
             _playback.Load(path);
@@ -262,17 +269,20 @@ public partial class MainViewModel : ObservableObject
 
             var report = await _compression.CompressAsync(
                 CurrentFile.FilePath, Settings, outPath, progress, _cts.Token);
+
+            if (report is null)   // cancelled — no file written
+            {
+                StatusMessage = "Compression cancelled.";
+                Progress = 0;
+                return;
+            }
+
             LastReport = report;
             Progress = 100;
 
             StatusMessage =
                 $"Compressed → {Path.GetFileName(outPath)} " +
                 $"({report.SavingsPercent:F1}% saved, {report.ElapsedTime.TotalSeconds:F2}s).";
-        }
-        catch (OperationCanceledException)
-        {
-            StatusMessage = "Compression cancelled.";
-            Progress = 0;
         }
         catch (Exception ex)
         {
@@ -309,6 +319,14 @@ public partial class MainViewModel : ObservableObject
             var progress = new Progress<CompressionProgress>(OnCompressionProgress);
 
             var report = await _compression.DecompressAsync(inPath, outPath, progress, _cts.Token);
+
+            if (report is null)   // cancelled — no WAV written
+            {
+                StatusMessage = "Decompression cancelled.";
+                Progress = 0;
+                return;
+            }
+
             LastReport = report;
             Progress = 100;
 
@@ -319,11 +337,6 @@ public partial class MainViewModel : ObservableObject
             StatusMessage =
                 $"Decompressed → {Path.GetFileName(outPath)} " +
                 $"({report.ElapsedTime.TotalSeconds:F2}s). Loaded for preview.";
-        }
-        catch (OperationCanceledException)
-        {
-            StatusMessage = "Decompression cancelled.";
-            Progress = 0;
         }
         catch (Exception ex)
         {
@@ -385,6 +398,7 @@ public partial class MainViewModel : ObservableObject
 
         Settings = new CompressionSettings();   // restore default algorithm/Δ/quantization
         LastReport = null;
+        Waveform = null;
         ResetMonitoring();
 
         if (_originalFilePath is not null && File.Exists(_originalFilePath))
@@ -473,6 +487,70 @@ public partial class MainViewModel : ObservableObject
         {
             IsBusy = false;
         }
+    }
+
+    // ---- Waveform visualization (side option) ----
+
+    private bool CanShowWaveform() => HasFile && !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanShowWaveform))]
+    private async Task ShowWaveformAsync()
+    {
+        if (CurrentFile is null) return;
+        try
+        {
+            IsBusy = true;
+            StatusMessage = "Generating waveform...";
+            var pcm = await _audioSamples.ReadSamplesAsync(CurrentFile.FilePath);
+            var data = await Task.Run(() => BuildWaveform(pcm.Samples, pcm.Channels, 2000));
+            Waveform = data;
+            StatusMessage = $"Waveform of {CurrentFile.FileName}";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Waveform failed: {ex.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private void HideWaveform() => Waveform = null;
+
+    /// <summary>Mono-mix the samples and reduce them to <paramref name="buckets"/> min/max pairs for drawing.</summary>
+    private static WaveformData BuildWaveform(float[] samples, int channels, int buckets)
+    {
+        if (channels <= 0) channels = 1;
+        long frames = samples.Length / channels;
+        if (frames <= 0) return new WaveformData();
+        if (buckets > frames) buckets = (int)frames;
+
+        var min = new float[buckets];
+        var max = new float[buckets];
+
+        for (int b = 0; b < buckets; b++)
+        {
+            long start = (long)b * frames / buckets;
+            long end = (long)(b + 1) * frames / buckets;
+            if (end <= start) end = start + 1;
+
+            float mn = float.MaxValue, mx = float.MinValue;
+            for (long f = start; f < end; f++)
+            {
+                int baseIdx = (int)(f * channels);
+                float sum = 0f;
+                for (int c = 0; c < channels; c++) sum += samples[baseIdx + c];
+                float mono = sum / channels;
+                if (mono < mn) mn = mono;
+                if (mono > mx) mx = mono;
+            }
+            min[b] = mn;
+            max[b] = mx;
+        }
+
+        return new WaveformData { Min = min, Max = max };
     }
 
     // ---- Slider seek glue ----

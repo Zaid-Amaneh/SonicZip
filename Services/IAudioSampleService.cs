@@ -11,15 +11,15 @@ public interface IAudioSampleService
 {
     /// <summary>
     /// Reads the entire audio file into an interleaved float array via NAudio.
-    /// Works for both WAV and MP3.
+    /// Works for both WAV and MP3. Reports read progress (0..1) if provided.
     /// </summary>
-    Task<PcmReadResult> ReadSamplesAsync(string path);
+    Task<PcmReadResult> ReadSamplesAsync(string path, IProgress<double>? progress = null);
 
     /// <summary>
     /// Writes interleaved float samples as a 16-bit PCM WAV file
-    /// (broadly playable — any media player accepts 16-bit PCM).
+    /// (broadly playable — any media player accepts 16-bit PCM). Reports write progress (0..1) if provided.
     /// </summary>
-    Task WriteWavAsync(string path, float[] samples, int channels, int sampleRate);
+    Task WriteWavAsync(string path, float[] samples, int channels, int sampleRate, IProgress<double>? progress = null);
 
     /// <summary>
     /// Resamples interleaved float samples from <paramref name="sourceRate"/> to

@@ -51,7 +51,7 @@ public class AdaptiveDeltaModulation : ICompressor
         {
             if (i % reportEvery == 0)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                if (cancellationToken.IsCancellationRequested) break;
                 progress?.Report((double)i / n);
             }
 
@@ -97,7 +97,7 @@ public class AdaptiveDeltaModulation : ICompressor
         {
             if (i % reportEvery == 0)
             {
-                cancellationToken.ThrowIfCancellationRequested();
+                if (cancellationToken.IsCancellationRequested) break;
                 progress?.Report((double)i / expectedSampleCount);
             }
 

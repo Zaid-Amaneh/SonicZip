@@ -32,6 +32,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <!-- Header -->
@@ -92,7 +93,12 @@
                                        Margin="4,0,16,0" />
                             <Button Content="Change file..."
                                     Command="{Binding OpenFileCommand}"
-                                    Padding="10,4" />
+                                    Padding="10,4"
+                                    Margin="0,0,8,0" />
+                            <Button Content="📈 Show waveform"
+                                    Command="{Binding ShowWaveformCommand}"
+                                    Padding="10,4"
+                                    ToolTip="Draw the audio waveform of this file." />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -108,8 +114,11 @@
                     <views:PlaybackPanel Grid.Column="2" />
                 </Grid>
 
-                <!-- Row 2: Settings + Compression -->
-                <Grid Grid.Row="3" Margin="0,0,0,12">
+                <!-- Row 2: Waveform (shown on demand) -->
+                <views:WaveformPanel Grid.Row="3" Margin="0,0,0,12" />
+
+                <!-- Row 3: Settings + Compression -->
+                <Grid Grid.Row="4" Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="12" />
@@ -119,8 +128,8 @@
                     <views:CompressionPanel Grid.Column="2" VerticalAlignment="Top" />
                 </Grid>
 
-                <!-- Row 3: Real-time monitoring -->
-                <views:MonitoringPanel Grid.Row="4" />
+                <!-- Row 4: Real-time monitoring -->
+                <views:MonitoringPanel Grid.Row="5" />
             </Grid>
         </ScrollViewer>
 

@@ -5,34 +5,35 @@ namespace SonicZip.Services;
 
 public class AudioSampleService : IAudioSampleService
 {
-    public Task<PcmReadResult> ReadSamplesAsync(string path) => Task.Run(() =>
+    public Task<PcmReadResult> ReadSamplesAsync(string path, IProgress<double>? progress = null) => Task.Run(() =>
     {
         using var reader = new AudioFileReader(path);
         var fmt = reader.WaveFormat;
 
         // AudioFileReader returns 32-bit float PCM regardless of source format.
         // 1 frame == (channels × float) interleaved.
-        long totalFloats = (long)Math.Ceiling(reader.Length / (double)sizeof(float));
+        long totalFloats = Math.Max(1, (long)Math.Ceiling(reader.Length / (double)sizeof(float)));
         var samples = new float[totalFloats];
 
         int offset = 0;
         const int chunk = 1 << 16; // 64K floats at a time
         var buffer = new float[chunk];
-        while (true)
+        int read;
+        while ((read = reader.Read(buffer, 0, chunk)) > 0)
         {
-            int read = reader.Read(buffer, 0, chunk);
-            if (read <= 0) break;
             // Grow defensively in case Length was slightly underestimated.
             if (offset + read > samples.Length)
                 Array.Resize(ref samples, offset + read);
             Array.Copy(buffer, 0, samples, offset, read);
             offset += read;
+            progress?.Report(Math.Min(1.0, (double)offset / totalFloats));
         }
 
         // Trim any over-allocation from rounding.
         if (offset != samples.Length)
             Array.Resize(ref samples, offset);
 
+        progress?.Report(1.0);
         long framesPerChannel = offset / fmt.Channels;
 
         return new PcmReadResult(
@@ -43,23 +44,31 @@ public class AudioSampleService : IAudioSampleService
             FramesPerChannel: framesPerChannel);
     });
 
-    public Task WriteWavAsync(string path, float[] samples, int channels, int sampleRate) => Task.Run(() =>
+    public Task WriteWavAsync(string path, float[] samples, int channels, int sampleRate, IProgress<double>? progress = null) => Task.Run(() =>
     {
         var format = new WaveFormat(sampleRate, 16, channels);
         using var writer = new WaveFileWriter(path, format);
 
-        // Convert float [-1, 1] to int16. Clamp to avoid wrap-around at exactly ±1.
-        var byteBuffer = new byte[2];
-        for (int i = 0; i < samples.Length; i++)
+        // Convert float [-1, 1] → int16 in 64K-sample chunks (one Write call per chunk,
+        // far faster than writing 2 bytes at a time), reporting progress as we go.
+        int n = samples.Length;
+        const int chunkSamples = 1 << 16;
+        var buf = new byte[chunkSamples * 2];
+        int reportEvery = Math.Max(1, n / 100), nextReport = 0, bi = 0;
+
+        for (int i = 0; i < n; i++)
         {
             float s = samples[i];
             if (s > 1f) s = 1f;
             else if (s < -1f) s = -1f;
             short pcm = (short)(s * short.MaxValue);
-            byteBuffer[0] = (byte)(pcm & 0xFF);
-            byteBuffer[1] = (byte)((pcm >> 8) & 0xFF);
-            writer.Write(byteBuffer, 0, 2);
+            buf[bi++] = (byte)(pcm & 0xFF);
+            buf[bi++] = (byte)((pcm >> 8) & 0xFF);
+            if (bi == buf.Length) { writer.Write(buf, 0, bi); bi = 0; }
+            if (i >= nextReport) { progress?.Report((double)i / n); nextReport += reportEvery; }
         }
+        if (bi > 0) writer.Write(buf, 0, bi);
+        progress?.Report(1.0);
     });
 
     public float[] Resample(float[] samples, int channels, int sourceRate, int targetRate)

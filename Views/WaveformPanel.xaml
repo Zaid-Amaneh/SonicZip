@@ -1,0 +1,28 @@
+<UserControl x:Class="SonicZip.Views.WaveformPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:SonicZip.Views"
+             xmlns:helpers="clr-namespace:SonicZip.Helpers">
+    <UserControl.Resources>
+        <helpers:NullToVisibilityConverter x:Key="NotNullToVis" />
+    </UserControl.Resources>
+    <Border BorderBrush="#DDD" BorderThickness="1" CornerRadius="4" Padding="12"
+            Visibility="{Binding Waveform, Converter={StaticResource NotNullToVis}}">
+        <StackPanel>
+            <Grid Margin="0,0,0,8">
+                <TextBlock Text="Waveform" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" />
+                <Button Content="✕ Hide"
+                        Command="{Binding HideWaveformCommand}"
+                        HorizontalAlignment="Right"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="#64748B"
+                        Cursor="Hand"
+                        Padding="6,2" />
+            </Grid>
+            <Border Background="#FAFBFF" BorderBrush="#EEE" BorderThickness="1" CornerRadius="3">
+                <local:WaveformControl Peaks="{Binding Waveform}" Height="130" />
+            </Border>
+        </StackPanel>
+    </Border>
+</UserControl>
