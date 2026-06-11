@@ -2,21 +2,6 @@ using SonicZip.Models;
 
 namespace SonicZip.Compression.Algorithms;
 
-/// <summary>
-/// Nonlinear Quantization via μ-law companding (the G.711 telephony approach).
-///
-/// Unlike DM/ADM/DPCM (all predictive), this is NON-predictive: each sample is handled
-/// independently in three steps —
-///   compress:  f = sign(x)·ln(1 + μ|x|) / ln(1 + μ)      (log curve, maps [-1,1] → [-1,1])
-///   quantize:  uniform mid-tread on f, B bits
-///   (decode)   dequantize → expand: x = sign(y)·((1+μ)^|y| − 1) / μ
-///
-/// The log curve packs many quantization levels near zero (quiet sounds) and few near the
-/// extremes (loud) — matching human hearing — so at a given bit depth it preserves quiet
-/// detail far better than uniform PCM. B is derived from QuantizationLevels (round(log2),
-/// clamped 2..8), so the ratio is (16 / B):1 — same output size as DPCM, but a different,
-/// perceptual method. No prediction means no closed loop is needed (encoder/decoder can't drift).
-/// </summary>
 public class NonlinearQuantization : ICompressor
 {
     public CompressionAlgorithm Algorithm => CompressionAlgorithm.NonlinearQuantization;
@@ -33,7 +18,6 @@ public class NonlinearQuantization : ICompressor
 
     public int OutputBitsPerSample(CompressionSettings settings) => BitsFor(settings);
 
-    /// <summary>μ-law compress: [-1,1] → [-1,1], expanding small amplitudes.</summary>
     private static float Compress(float x)
     {
         if (x > 1f) x = 1f;
@@ -42,7 +26,6 @@ public class NonlinearQuantization : ICompressor
         return x < 0 ? -f : f;
     }
 
-    /// <summary>μ-law expand: inverse of <see cref="Compress"/>.</summary>
     private static float Expand(float y)
     {
         float x = (MathF.Pow(1f + Mu, MathF.Abs(y)) - 1f) / Mu;

@@ -4,11 +4,6 @@ using SonicZip.Models;
 
 namespace SonicZip.Views;
 
-/// <summary>
-/// Lightweight custom control that draws an audio waveform from per-bucket min/max peaks.
-/// Renders one vertical line per pixel column via <see cref="DrawingContext"/> — efficient
-/// even for long files (we only ever draw ~ControlWidth lines).
-/// </summary>
 public sealed class WaveformControl : FrameworkElement
 {
     public static readonly DependencyProperty PeaksProperty =

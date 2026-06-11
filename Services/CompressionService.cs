@@ -149,12 +149,7 @@ public class CompressionService : ICompressionService
         };
     }
 
-    /// <summary>
-    /// Minimal synchronous <see cref="IProgress{T}"/> — invokes the handler on the calling
-    /// (background) thread. We deliberately avoid <see cref="Progress{T}"/> here because its
-    /// SynchronizationContext posting would reorder/lag relative to the tight encode loop;
     /// the UI marshalling happens in the VM's own Progress&lt;CompressionProgress&gt;.
-    /// </summary>
     private sealed class SyncProgress<T> : IProgress<T>
     {
         private readonly Action<T> _handler;

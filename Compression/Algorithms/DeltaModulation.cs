@@ -2,23 +2,6 @@ using SonicZip.Models;
 
 namespace SonicZip.Compression.Algorithms;
 
-/// <summary>
-/// Classic 1-bit Delta Modulation.
-///
-/// Encoding: for each input sample x[n], compare with the running predictor p[n-1].
-///   - If x[n] >= p[n-1]: emit '1', set p[n] = p[n-1] + Δ
-///   - Else:              emit '0', set p[n] = p[n-1] - Δ
-///
-/// Decoding: same step rule from the bit stream, starting at predictor = 0.
-///
-/// Output is 1 bit per input sample, packed MSB-first into bytes.
-/// Compression ratio relative to 16-bit PCM input is 16:1.
-///
-/// Trade-offs:
-///   - Δ too small → slope overload (can't track fast changes)
-///   - Δ too large → granular noise (audible quantization)
-/// Typical Δ for music in normalized PCM: 0.01–0.05.
-/// </summary>
 public class DeltaModulation : ICompressor
 {
     public CompressionAlgorithm Algorithm => CompressionAlgorithm.DeltaModulation;
@@ -74,7 +57,6 @@ public class DeltaModulation : ICompressor
             predictor += bit == 1 ? delta : -delta;
 
             // Hard-clip to PCM range — without this, sustained one-direction streams
-            // would let the predictor drift to ±∞.
             if (predictor > 1f) predictor = 1f;
             else if (predictor < -1f) predictor = -1f;
 

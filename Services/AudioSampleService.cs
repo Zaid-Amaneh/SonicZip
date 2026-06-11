@@ -107,7 +107,6 @@ public class AudioSampleService : IAudioSampleService
         await WriteWavAsync(outputWavPath, pcm.Samples, pcm.Channels, pcm.SampleRate);
     }
 
-    /// <summary>Exposes an in-memory interleaved float[] as an NAudio <see cref="ISampleProvider"/>.</summary>
     private sealed class FloatArraySampleProvider : ISampleProvider
     {
         private readonly float[] _data;

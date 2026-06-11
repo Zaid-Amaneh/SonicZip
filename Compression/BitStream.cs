@@ -1,13 +1,5 @@
 namespace SonicZip.Compression;
 
-/// <summary>
-/// Writes variable-width (1–32 bit) unsigned integer codes into a byte buffer,
-/// MSB-first (the most-significant bit of each code is written first, and bits
-/// fill each byte from bit 7 down to bit 0). Matches <see cref="BitReader"/>.
-///
-/// DM/ADM only needed 1-bit packing (done inline). DPCM emits multi-bit codes,
-/// so it needs a general packer.
-/// </summary>
 internal sealed class BitWriter
 {
     private readonly List<byte> _bytes;
@@ -33,7 +25,6 @@ internal sealed class BitWriter
         }
     }
 
-    /// <summary>Flushes any partial final byte (zero-padded on the right) and returns the buffer.</summary>
     public byte[] ToArray()
     {
         if (_count > 0)
@@ -46,10 +37,6 @@ internal sealed class BitWriter
     }
 }
 
-/// <summary>
-/// Reads variable-width codes written by <see cref="BitWriter"/> (MSB-first).
-/// Reading past the end of the buffer yields 0 bits (covers the zero-padded tail).
-/// </summary>
 internal sealed class BitReader
 {
     private readonly byte[] _data;

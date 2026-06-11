@@ -71,7 +71,6 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ExportReportCommand))]
     private CompressionReport? lastReport;
 
-    /// <summary>Downsampled waveform of the current file (null = waveform hidden).</summary>
     [ObservableProperty]
     private WaveformData? waveform;
 
@@ -83,16 +82,12 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private double currentSpeedMBps;
 
-    /// <summary>Running compression-ratio samples for the live chart.</summary>
     public ObservableCollection<double> RatioHistory { get; } = [];
 
-    /// <summary>Running processing-speed samples (MB/s) for the live chart.</summary>
     public ObservableCollection<double> SpeedHistory { get; } = [];
 
-    /// <summary>LiveCharts series bound to <see cref="RatioHistory"/> (compression ratio over time).</summary>
     public ISeries[] RatioSeries { get; }
 
-    /// <summary>LiveCharts series bound to <see cref="SpeedHistory"/> (processing speed over time).</summary>
     public ISeries[] SpeedSeries { get; }
 
     public bool HasFile => CurrentFile is not null;
@@ -100,10 +95,8 @@ public partial class MainViewModel : ObservableObject
     public IReadOnlyList<CompressionAlgorithm> SupportedAlgorithms =>
         CompressorFactory.SupportedAlgorithms;
 
-    /// <summary>Power-of-two quantization-level choices for DPCM (16=4-bit … 256=8-bit).</summary>
     public IReadOnlyList<int> QuantizationLevelOptions { get; } = [16, 32, 64, 128, 256];
 
-    /// <summary>Target sample-rate choices (0 = keep original). Resampling is an extra compression lever.</summary>
     public IReadOnlyList<SampleRateOption> SampleRateOptions { get; } =
     [
         new("Original (no change)", 0),
@@ -583,5 +576,4 @@ public partial class MainViewModel : ObservableObject
     }
 }
 
-/// <summary>A selectable target sample rate for the Settings panel (Value 0 = keep original).</summary>
 public sealed record SampleRateOption(string Label, int Value);

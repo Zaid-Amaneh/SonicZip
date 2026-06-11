@@ -2,40 +2,12 @@ using SonicZip.Models;
 
 namespace SonicZip.Compression.Algorithms;
 
-/// <summary>
-/// Differential Pulse Code Modulation (DPCM).
-///
-/// Unlike DM/ADM (1 bit/sample), DPCM stores a MULTI-BIT quantized difference:
-///   prediction = previous *reconstructed* sample
-///   residual   = sample − prediction
-///   store quantize(residual) using B bits
-///
-/// Decoding: reconstructed = prediction + dequantize(code); output it; it becomes
-/// the next prediction.
-///
-/// CLOSED-LOOP: the encoder predicts from the reconstructed (quantized) value — the
-/// exact value the decoder will have — so quantization error never accumulates/drifts.
-///
-/// B (bits per sample) is derived from settings.QuantizationLevels: B = round(log2(levels)),
-/// clamped to [2, 8]. Compression ratio vs 16-bit PCM is therefore (16 / B) : 1
-///   - 256 levels → 8 bits → 2:1   (near-transparent)
-///   - 16  levels → 4 bits → 4:1   (audible quantization)
-///
-/// Quantizer: uniform MID-TREAD over the residual range. Codes are q ∈ [-half, half-1]
-/// where half = 2^B / 2 and step = ResidualRange / half. Mid-tread has a ZERO level,
-/// so a zero residual (very common — consecutive samples are similar) reconstructs as
-/// exactly "no change", avoiding the DC bias / idle noise a mid-rise quantizer would add.
-/// Codes are shifted by +half to pack as unsigned [0, 2^B-1]. The clamp bounds the
-/// effective residual to ~[-1, 1]; large transients are caught up by the closed loop
-/// over the next sample(s).
-/// </summary>
 public class Dpcm : ICompressor
 {
     public CompressionAlgorithm Algorithm => CompressionAlgorithm.DPCM;
 
-    private const float ResidualRange = 1.0f; // residuals quantized over ~[-1, 1]
+    private const float ResidualRange = 1.0f; 
 
-    /// <summary>Bits per sample derived from the requested quantization levels (clamped 2..8).</summary>
     private static int BitsFor(CompressionSettings settings)
     {
         int levels = Math.Max(4, settings.QuantizationLevels);
@@ -108,7 +80,7 @@ public class Dpcm : ICompressor
                 progress?.Report((double)i / expectedSampleCount);
             }
 
-            int q = reader.Read(bits) - half;  // undo the +half shift
+            int q = reader.Read(bits) - half; 
             float residualHat = q * step;
 
             float reconstructed = reconstructedPrev + residualHat;

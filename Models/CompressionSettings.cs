@@ -35,12 +35,10 @@ public partial class CompressionSettings : ObservableObject
     // --- Which settings controls are relevant for the chosen algorithm ---
     // Bound (via BooleanToVisibilityConverter) so the SettingsPanel shows the right control.
 
-    /// <summary>Δ step size applies to the delta-modulation family (DM, ADM).</summary>
     public bool ShowStepSize =>
         Algorithm is CompressionAlgorithm.DeltaModulation
                   or CompressionAlgorithm.AdaptiveDeltaModulation;
 
-    /// <summary>Quantization levels apply to quantization-based algorithms (DPCM, Nonlinear Quantization).</summary>
     public bool ShowQuantization =>
         Algorithm is CompressionAlgorithm.DPCM
                   or CompressionAlgorithm.NonlinearQuantization;

@@ -20,7 +20,6 @@ public class CompressionReport
     public double CompressionRatio =>
         CompressedSizeBytes == 0 ? 0 : (double)OriginalSizeBytes / CompressedSizeBytes;
 
-    /// <summary>Human-readable algorithm + its key option, e.g. "DPCM (256 levels)".</summary>
     public string SettingsSummary => Settings.Algorithm switch
     {
         CompressionAlgorithm.DeltaModulation =>

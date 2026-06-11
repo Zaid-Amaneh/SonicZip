@@ -3,24 +3,6 @@ using SonicZip.Models;
 
 namespace SonicZip.Compression;
 
-/// <summary>
-/// In-memory representation of a .sz compressed-audio file plus its binary I/O.
-///
-/// File layout (little-endian):
-///   Bytes  Field
-///   -----  -----
-///   0..3   Magic: 'S','Z',0,Version (current version = 1)
-///   4      AlgorithmId (byte enum value)
-///   5      Channels (1 = mono, 2 = stereo)
-///   6      OriginalBitsPerSample (8, 16, 24...)
-///   7      Reserved (0)
-///   8..11  SampleRate (Int32)
-///   12..19 TotalSampleFrames (Int64) — frames per channel
-///   20..23 StepSize (Single) — algorithm-specific (DM Δ)
-///   24..27 QuantizationLevels (Int32) — algorithm-specific (DPCM/NLQ)
-///   28..31 PayloadLength (Int32) — bytes that follow
-///   32...  Payload bytes (algorithm-specific)
-/// </summary>
 public class CompressedAudioFile
 {
     public const byte CurrentVersion = 1;
@@ -35,7 +17,6 @@ public class CompressedAudioFile
     public int QuantizationLevels { get; set; }
     public byte[] Payload { get; set; } = [];
 
-    /// <summary>Total interleaved samples = frames × channels.</summary>
     public int TotalInterleavedSamples => checked((int)(TotalSampleFrames * Channels));
 
     public CompressionSettings ToSettings() => new()
